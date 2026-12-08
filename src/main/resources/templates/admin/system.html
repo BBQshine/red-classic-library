@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('系统管理')}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('system')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('系统管理', '仅超级管理员可见：后台账号、角色、系统参数与操作日志')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="admin-stats">
+                <article class="stat-card stat-card-red">
+                    <span class="stat-icon">管</span>
+                    <div><small>超级管理员</small><strong th:text="${adminCount}">1</strong><span>人</span></div>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">员</span>
+                    <div><small>图书管理员</small><strong th:text="${librarianCount}">1</strong><span>人</span></div>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">参</span>
+                    <div><small>系统参数</small><strong th:text="${#lists.size(configs)}">5</strong><span>项</span></div>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">志</span>
+                    <div><small>最近日志</small><strong th:text="${#lists.size(logs)}">10</strong><span>条</span></div>
+                </article>
+            </section>
+
+            <section class="panel" id="accounts">
+                <div class="panel-head">
+                    <div>
+                        <h2>后台账号</h2>
+                        <p>只展示超级管理员与图书管理员；学生读者在“读者管理”中维护。</p>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle">
+                        <thead>
+                        <tr>
+                            <th>账号</th>
+                            <th>姓名</th>
+                            <th>角色</th>
+                            <th>最后登录</th>
+                            <th>状态</th>
+                            <th class="text-end">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="user : ${staff}">
+                            <td><code th:text="${user.username}">admin</code></td>
+                            <td th:text="${user.realName}">系统管理员</td>
+                            <td>
+                                <span class="tag tag-red" th:if="${user.userType == 1}">超级管理员</span>
+                                <span class="tag tag-gold" th:if="${user.userType == 2}">图书管理员</span>
+                            </td>
+                            <td th:text="${user.lastLoginAt != null ? #temporals.format(user.lastLoginAt, 'yyyy-MM-dd HH:mm') : '从未登录'}">2026-11-21</td>
+                            <td>
+                                <span class="status-dot status-on" th:if="${user.status == 1}">正常</span>
+                                <span class="status-dot status-off" th:if="${user.status != 1}">停用</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <form class="d-inline" th:action="@{/admin/system/users/{id}/reset(id=${user.userId})}" method="post"
+                                      data-confirm="确定将该后台账号密码重置为 123456 吗？">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">重置密码</button>
+                                </form>
+                                <form class="d-inline" th:action="@{/admin/system/users/{id}/toggle(id=${user.userId})}" method="post"
+                                      th:attr="data-confirm=${'确定' + (user.status == 1 ? '停用' : '启用') + '账号《' + user.username + '》吗？'}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"
+                                            th:disabled="${user.userId == session.LOGIN_USER.userId}"
+                                            th:text="${user.status == 1 ? '停用' : '启用'}">停用</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="sub-panel">
+                    <h3>新增后台账号</h3>
+                    <form th:action="@{/admin/system/users}" method="post" class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label" for="username">登录账号</label>
+                            <input class="form-control" id="username" name="username" required maxlength="50">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="realName">姓名</label>
+                            <input class="form-control" id="realName" name="realName" required maxlength="50">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="userType">角色</label>
+                            <select class="form-select" id="userType" name="userType">
+                                <option value="1">超级管理员</option>
+                                <option value="2" selected>图书管理员</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="password">初始密码</label>
+                            <input class="form-control" id="password" name="password" type="password" minlength="6" required>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-danger w-100" type="submit">创建账号</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <div class="admin-grid">
+                <section class="panel">
+                    <div class="panel-head">
+                        <div><h2>角色定义</h2><p>RBAC 角色表，当前用于说明权限边界。</p></div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table admin-table align-middle">
+                            <thead><tr><th>编码</th><th>角色</th><th>说明</th></tr></thead>
+                            <tbody>
+                            <tr th:each="role : ${roles}">
+                                <td><code th:text="${role.roleCode}">ROLE_SUPER_ADMIN</code></td>
+                                <td th:text="${role.roleName}">超级管理员</td>
+                                <td class="text-muted" th:text="${role.description}">说明</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel" id="configs">
+                    <div class="panel-head">
+                        <div><h2>系统参数</h2><p>借阅上限、借期、续借天数与罚金标准。</p></div>
+                    </div>
+                    <div class="config-list">
+                        <form th:each="config : ${configs}" class="config-row"
+                              th:action="@{/admin/system/config/{id}(id=${config.configId})}" method="post">
+                            <div>
+                                <code th:text="${config.configKey}">borrow.max</code>
+                                <small th:text="${config.description}">借阅上限</small>
+                            </div>
+                            <input class="form-control form-control-sm" name="value" th:value="${config.configValue}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">保存</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div><h2>最近操作日志</h2><p>登录、图书维护、借阅办理等关键操作的审计记录。</p></div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle">
+                        <thead><tr><th>时间</th><th>用户 ID</th><th>操作</th><th>方法</th><th>IP</th><th>结果</th></tr></thead>
+                        <tbody>
+                        <tr th:each="log : ${logs}">
+                            <td th:text="${log.createdAt != null ? #temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm') : '—'}">2026-11-21</td>
+                            <td th:text="${log.userId != null ? log.userId : '—'}">1</td>
+                            <td th:text="${log.operation}">图书新增</td>
+                            <td><code th:text="${log.method}">POST</code></td>
+                            <td th:text="${log.ip}">127.0.0.1</td>
+                            <td>
+                                <span class="status-dot status-on" th:if="${log.status == 1}">成功</span>
+                                <span class="status-dot status-off" th:if="${log.status != 1}">失败</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(logs)}">
+                            <td colspan="6" class="text-center text-muted py-4">暂无日志记录</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('预约管理')}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('reservations')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('预约管理', '按队首顺序处理预约，到书后通知读者取书')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form class="filter-panel" method="get" th:action="@{/admin/reservations}">
+                <div class="filter-grid">
+                    <div class="filter-item">
+                        <label class="form-label" for="keyword">关键字</label>
+                        <input class="form-control" id="keyword" name="keyword" th:value="${query.keyword}"
+                               placeholder="读者姓名、借阅证号或书名">
+                    </div>
+                    <div class="filter-item">
+                        <label class="form-label" for="status">预约状态</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">全部状态</option>
+                            <option value="1" th:selected="${query.status == 1}">排队中</option>
+                            <option value="2" th:selected="${query.status == 2}">待取书</option>
+                            <option value="3" th:selected="${query.status == 3}">已完成</option>
+                            <option value="4" th:selected="${query.status == 4}">已过期</option>
+                            <option value="5" th:selected="${query.status == 5}">已取消</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-danger" type="submit">查询</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/admin/reservations}">重置</a>
+                    </div>
+                </div>
+            </form>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>预约队列</h2>
+                        <p>共 <strong th:text="${page.total}">0</strong> 条；同一本书按排队号从小到大处理。</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle">
+                        <thead>
+                        <tr>
+                            <th>读者</th>
+                            <th>图书</th>
+                            <th>排队号</th>
+                            <th>预约时间</th>
+                            <th>失效时间</th>
+                            <th>状态</th>
+                            <th class="text-end">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${page.records}">
+                            <td>
+                                <strong th:text="${row.readerName}">张三</strong>
+                                <small class="d-block text-muted" th:text="${row.readerNo}">20250001</small>
+                            </td>
+                            <td>
+                                <strong th:text="${row.bookTitle}">红岩</strong>
+                                <small class="d-block text-muted" th:text="${row.isbn}">9787500601593</small>
+                            </td>
+                            <td><span class="queue-no" th:text="${'#' + row.queueNo}">#1</span></td>
+                            <td th:text="${row.reserveTime != null ? #temporals.format(row.reserveTime, 'yyyy-MM-dd HH:mm') : '—'}">2026-11-21</td>
+                            <td th:text="${row.expireTime != null ? #temporals.format(row.expireTime, 'yyyy-MM-dd HH:mm') : '—'}">2026-12-21</td>
+                            <td>
+                                <span class="status-dot" th:classappend="${' ' + row.statusClass}" th:text="${row.statusText}">排队中</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <form class="d-inline" th:if="${row.canMarkReady}"
+                                      th:action="@{/admin/reservations/{id}/ready(id=${row.reservationId})}"
+                                      method="post" data-confirm="确认该书已到馆，并通知这位读者取书吗？">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">到书通知</button>
+                                </form>
+                                <span th:if="${row.status == 1 and !row.canMarkReady}"
+                                      class="text-muted small me-1">等待前序</span>
+                                <form class="d-inline" th:if="${row.canComplete}"
+                                      th:action="@{/admin/reservations/{id}/complete(id=${row.reservationId})}"
+                                      method="post" data-confirm="确认读者已到馆借阅，完成该预约吗？">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">完成</button>
+                                </form>
+                                <form class="d-inline" th:if="${row.canCancel}"
+                                      th:action="@{/admin/reservations/{id}/cancel(id=${row.reservationId})}"
+                                      method="post" data-confirm="确定取消这条预约吗？">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">取消</button>
+                                </form>
+                                <span th:if="${!row.canMarkReady and !row.canComplete and !row.canCancel}"
+                                      class="text-muted small">—</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(page.records)}">
+                            <td colspan="7" class="text-center text-muted py-5">暂无预约记录</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pager" th:if="${page.pages > 1}">
+                    <span>第 <strong th:text="${page.pageNum}">1</strong> / <span th:text="${page.pages}">1</span> 页</span>
+                    <div class="pager-links">
+                        <a th:if="${page.pageNum > 1}"
+                           th:href="@{/admin/reservations(pageNum=${page.pageNum - 1},keyword=${query.keyword},status=${query.status})}">上一页</a>
+                        <a th:each="i : ${#numbers.sequence(page.startPage, page.endPage)}"
+                           th:href="@{/admin/reservations(pageNum=${i},keyword=${query.keyword},status=${query.status})}"
+                           th:text="${i}" th:classappend="${i == page.pageNum} ? ' current' : ''">1</a>
+                        <a th:if="${page.pageNum < page.pages}"
+                           th:href="@{/admin/reservations(pageNum=${page.pageNum + 1},keyword=${query.keyword},status=${query.status})}">下一页</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('读者管理')}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('readers')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('读者管理', '维护学生读者档案、借阅状态与账号密码')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="filter-panel">
+                <form method="get" th:action="@{/admin/readers}" th:object="${query}" class="row g-3 align-items-end">
+                    <div class="col-lg-5">
+                        <label class="form-label" for="keyword">关键字</label>
+                        <input class="form-control" id="keyword" th:field="*{keyword}"
+                               placeholder="姓名、账号或借阅证号">
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="form-label" for="status">账号状态</label>
+                        <select class="form-select" id="status" th:field="*{status}">
+                            <option value="">全部状态</option>
+                            <option value="1">正常</option>
+                            <option value="0">禁用</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2">
+                        <button class="btn btn-danger w-100" type="submit">查询</button>
+                    </div>
+                    <div class="col-lg-2">
+                        <a class="btn btn-outline-secondary w-100" th:href="@{/admin/readers}">重置</a>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>学生读者</h2>
+                        <p>共 <strong th:text="${page.total}">2</strong> 位读者；存在未归还借阅时不能停用账号。</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle">
+                        <thead>
+                        <tr>
+                            <th>读者</th>
+                            <th>借阅证号</th>
+                            <th>学院 / 专业</th>
+                            <th>在借</th>
+                            <th>累计借阅</th>
+                            <th>信用分</th>
+                            <th>状态</th>
+                            <th class="text-end">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="reader : ${page.records}">
+                            <td>
+                                <strong th:text="${reader.realName}">张三</strong>
+                                <small class="d-block text-muted" th:text="${reader.username}">student01</small>
+                            </td>
+                            <td><code th:text="${reader.readerNo}">20250001</code></td>
+                            <td>
+                                <span th:text="${reader.college}">人工智能学院</span>
+                                <small class="d-block text-muted"
+                                       th:text="${reader.major + ' · ' + reader.className}">计算机科学与技术</small>
+                            </td>
+                            <td>
+                                <span class="text-danger fw-semibold" th:text="${reader.activeBorrowCount}">1</span>
+                            </td>
+                            <td th:text="${reader.totalBorrowCount}">3</td>
+                            <td>
+                                <span th:classappend="${reader.creditScore < 80} ? 'text-danger' : ''"
+                                      th:text="${reader.creditScore}">100</span>
+                            </td>
+                            <td>
+                                <span th:if="${reader.status == 1}" class="status-dot status-on">正常</span>
+                                <span th:if="${reader.status != 1}" class="status-dot status-off">禁用</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <form class="d-inline" th:action="@{/admin/readers/{id}/toggle(id=${reader.userId})}"
+                                      method="post" th:attr="data-confirm=${'确定' + (reader.status == 1 ? '停用' : '启用') + '读者《' + reader.realName + '》吗？'}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            th:text="${reader.status == 1 ? '停用' : '启用'}">停用</button>
+                                </form>
+                                <form class="d-inline" th:action="@{/admin/readers/{id}/reset-password(id=${reader.userId})}"
+                                      method="post" data-confirm="确定将该读者密码重置为 123456 吗？">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">重置密码</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(page.records)}">
+                            <td colspan="8" class="text-center text-muted py-5">没有符合条件的读者</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pager" th:if="${page.pages > 1}">
+                    <span>第 <strong th:text="${page.pageNum}">1</strong> / <span th:text="${page.pages}">1</span> 页</span>
+                    <div class="pager-links">
+                        <a th:if="${page.pageNum > 1}"
+                           th:href="@{/admin/readers(pageNum=${page.pageNum - 1},keyword=${query.keyword},status=${query.status})}">上一页</a>
+                        <a th:each="i : ${#numbers.sequence(page.startPage, page.endPage)}"
+                           th:href="@{/admin/readers(pageNum=${i},keyword=${query.keyword},status=${query.status})}"
+                           th:text="${i}" th:classappend="${i == page.pageNum} ? ' current' : ''">1</a>
+                        <a th:if="${page.pageNum < page.pages}"
+                           th:href="@{/admin/readers(pageNum=${page.pageNum + 1},keyword=${query.keyword},status=${query.status})}">下一页</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('公告管理')}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('announcements')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('公告管理', '发布通知、阅读活动与思政资讯，支持草稿和下线')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="filter-panel">
+                <form method="get" th:action="@{/admin/announcements}" class="row g-3 align-items-end">
+                    <div class="col-lg-4">
+                        <label class="form-label" for="keyword">标题关键字</label>
+                        <input class="form-control" id="keyword" name="keyword" th:value="${keyword}"
+                               placeholder="输入公告标题">
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="form-label" for="type">公告类型</label>
+                        <select class="form-select" id="type" name="type">
+                            <option value="">全部类型</option>
+                            <option value="1" th:selected="${type == 1}">通知公告</option>
+                            <option value="2" th:selected="${type == 2}">阅读活动</option>
+                            <option value="3" th:selected="${type == 3}">思政资讯</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2">
+                        <label class="form-label" for="status">状态</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">全部</option>
+                            <option value="1" th:selected="${status == 1}">已发布</option>
+                            <option value="0" th:selected="${status == 0}">草稿</option>
+                            <option value="2" th:selected="${status == 2}">已下线</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-3 d-flex gap-2">
+                        <button class="btn btn-danger flex-grow-1" type="submit">查询</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/admin/announcements}">重置</a>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>公告列表</h2>
+                        <p>共 <strong th:text="${page.total}">0</strong> 条；发布后的公告会出现在前台“公告资讯”。</p>
+                    </div>
+                    <a class="btn btn-danger" th:href="@{/admin/announcements/new}">＋ 新建公告</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle">
+                        <thead>
+                        <tr>
+                            <th>标题</th>
+                            <th>类型</th>
+                            <th>发布时间</th>
+                            <th>状态</th>
+                            <th class="text-end">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${page.records}">
+                            <td>
+                                <strong th:text="${item.title}">红色经典读书月</strong>
+                                <small class="d-block text-muted"
+                                       th:text="${#strings.abbreviate(item.content, 60)}">活动简介</small>
+                            </td>
+                            <td>
+                                <span class="tag tag-muted" th:if="${item.type == 1}">通知公告</span>
+                                <span class="tag tag-red" th:if="${item.type == 2}">阅读活动</span>
+                                <span class="tag tag-gold" th:if="${item.type == 3}">思政资讯</span>
+                                <span class="tag tag-muted" th:if="${item.type == null or item.type < 1 or item.type > 3}">其他</span>
+                            </td>
+                            <td th:text="${item.publishTime != null ? #temporals.format(item.publishTime, 'yyyy-MM-dd HH:mm') : '—'}">2026-11-01</td>
+                            <td>
+                                <span class="status-dot status-on" th:if="${item.status == 1}">已发布</span>
+                                <span class="status-dot status-warn" th:if="${item.status == 0}">草稿</span>
+                                <span class="status-dot status-off" th:if="${item.status == 2}">已下线</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   th:href="@{/admin/announcements/{id}/edit(id=${item.announcementId})}">编辑</a>
+                                <form class="d-inline" th:action="@{/admin/announcements/{id}/toggle(id=${item.announcementId})}" method="post">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"
+                                            th:text="${item.status == 1 ? '下线' : '发布'}">发布</button>
+                                </form>
+                                <form class="d-inline" th:action="@{/admin/announcements/{id}/delete(id=${item.announcementId})}"
+                                      method="post" data-confirm="确定删除这条公告吗？">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(page.records)}">
+                            <td colspan="5" class="text-center text-muted py-5">暂无公告</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pager" th:if="${page.pages > 1}">
+                    <span>第 <strong th:text="${page.pageNum}">1</strong> / <span th:text="${page.pages}">1</span> 页</span>
+                    <div class="pager-links">
+                        <a th:if="${page.pageNum > 1}"
+                           th:href="@{/admin/announcements(pageNum=${page.pageNum - 1},keyword=${keyword},type=${type},status=${status})}">上一页</a>
+                        <a th:each="i : ${#numbers.sequence(page.startPage, page.endPage)}"
+                           th:href="@{/admin/announcements(pageNum=${i},keyword=${keyword},type=${type},status=${status})}"
+                           th:text="${i}" th:classappend="${i == page.pageNum} ? ' current' : ''">1</a>
+                        <a th:if="${page.pageNum < page.pages}"
+                           th:href="@{/admin/announcements(pageNum=${page.pageNum + 1},keyword=${keyword},type=${type},status=${status})}">下一页</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

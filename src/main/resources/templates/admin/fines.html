@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('罚金管理')}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('fines')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('罚金管理', '归还逾期图书后自动生成罚金，可办理缴纳或减免')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form class="filter-panel" method="get" th:action="@{/admin/fines}">
+                <div class="filter-grid">
+                    <div class="filter-item">
+                        <label class="form-label" for="keyword">关键字</label>
+                        <input class="form-control" id="keyword" name="keyword" th:value="${query.keyword}"
+                               placeholder="读者姓名、借阅证号、书名或条码">
+                    </div>
+                    <div class="filter-item">
+                        <label class="form-label" for="payStatus">缴纳状态</label>
+                        <select class="form-select" id="payStatus" name="payStatus">
+                            <option value="">全部状态</option>
+                            <option value="0" th:selected="${query.payStatus == 0}">未缴</option>
+                            <option value="1" th:selected="${query.payStatus == 1}">已缴</option>
+                            <option value="2" th:selected="${query.payStatus == 2}">已减免</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-danger" type="submit">查询</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/admin/fines}">重置</a>
+                    </div>
+                </div>
+            </form>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>罚金记录</h2>
+                        <p>共 <strong th:text="${page.total}">0</strong> 条；未缴罚金会持续提示读者。</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle">
+                        <thead>
+                        <tr>
+                            <th>读者</th>
+                            <th>图书 / 条码</th>
+                            <th>应还日期</th>
+                            <th>类型</th>
+                            <th>金额</th>
+                            <th>状态</th>
+                            <th>经办人</th>
+                            <th class="text-end">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${page.records}">
+                            <td>
+                                <strong th:text="${row.readerName}">张三</strong>
+                                <small class="d-block text-muted" th:text="${row.readerNo}">20250001</small>
+                            </td>
+                            <td>
+                                <strong th:text="${row.bookTitle}">红岩</strong>
+                                <small class="d-block text-muted" th:text="${row.barcode}">BC1001</small>
+                            </td>
+                            <td th:text="${row.dueDate != null ? #temporals.format(row.dueDate, 'yyyy-MM-dd') : '—'}">2026-09-01</td>
+                            <td th:text="${row.fineTypeText}">逾期罚金</td>
+                            <td><strong class="amount" th:text="${'¥' + row.amount}">¥16.20</strong></td>
+                            <td>
+                                <span class="status-dot" th:classappend="${' ' + row.payStatusClass}"
+                                      th:text="${row.payStatusText}">未缴</span>
+                                <small class="d-block text-muted"
+                                       th:if="${row.paidAt != null}"
+                                       th:text="${#temporals.format(row.paidAt, 'yyyy-MM-dd HH:mm')}"></small>
+                            </td>
+                            <td th:text="${row.operatorName != null ? row.operatorName : '—'}">李馆员</td>
+                            <td class="text-end text-nowrap">
+                                <form class="d-inline" th:if="${row.payStatus == 0}"
+                                      th:action="@{/admin/fines/{id}/pay(id=${row.fineId})}" method="post"
+                                      data-confirm="确认已收到这笔罚金吗？">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">登记缴纳</button>
+                                </form>
+                                <form class="d-inline" th:if="${row.payStatus == 0}"
+                                      th:action="@{/admin/fines/{id}/waive(id=${row.fineId})}" method="post"
+                                      data-confirm="确认减免这笔罚金吗？">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">减免</button>
+                                </form>
+                                <span th:if="${row.payStatus != 0}" class="text-muted small">—</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(page.records)}">
+                            <td colspan="8" class="text-center text-muted py-5">暂无罚金记录</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pager" th:if="${page.pages > 1}">
+                    <span>第 <strong th:text="${page.pageNum}">1</strong> / <span th:text="${page.pages}">1</span> 页</span>
+                    <div class="pager-links">
+                        <a th:if="${page.pageNum > 1}"
+                           th:href="@{/admin/fines(pageNum=${page.pageNum - 1},keyword=${query.keyword},payStatus=${query.payStatus})}">上一页</a>
+                        <a th:each="i : ${#numbers.sequence(page.startPage, page.endPage)}"
+                           th:href="@{/admin/fines(pageNum=${i},keyword=${query.keyword},payStatus=${query.payStatus})}"
+                           th:text="${i}" th:classappend="${i == page.pageNum} ? ' current' : ''">1</a>
+                        <a th:if="${page.pageNum < page.pages}"
+                           th:href="@{/admin/fines(pageNum=${page.pageNum + 1},keyword=${query.keyword},payStatus=${query.payStatus})}">下一页</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

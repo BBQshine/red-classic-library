@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${announcement.title})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('announcements')}"></nav>
+
+<main class="page-shell">
+    <div class="container narrow-container">
+        <div class="page-heading">
+            <div>
+                <div class="eyebrow">ANNOUNCEMENT</div>
+                <h1 th:text="${announcement.title}">公告标题</h1>
+                <p>
+                    <span class="tag tag-red" th:if="${announcement.type == 2}">阅读活动</span>
+                    <span class="tag tag-gold" th:if="${announcement.type == 3}">思政资讯</span>
+                    <span class="tag tag-muted" th:if="${announcement.type == 1}">通知公告</span>
+                    <span class="text-muted ms-2"
+                          th:text="${announcement.publishTime != null ? #temporals.format(announcement.publishTime, 'yyyy-MM-dd HH:mm') : ''}">2026-11-21</span>
+                </p>
+            </div>
+        </div>
+
+        <article class="article-panel">
+            <div class="article-content" th:text="${announcement.content}">公告正文</div>
+            <div class="article-foot">
+                <a class="btn btn-outline-secondary" th:href="@{/announcements}">← 返回公告列表</a>
+                <a class="btn btn-danger" th:href="@{/books}">去馆藏检索</a>
+            </div>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

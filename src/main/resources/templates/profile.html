@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('个人资料')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('profile')}"></nav>
+
+<main class="page-main profile-page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow">MY PROFILE</p>
+                <h1>个人资料</h1>
+                <p>维护联系方式与院系信息，查看账号角色、信用分和注册时间。</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <section class="panel profile-summary">
+                    <div class="profile-avatar" th:text="${#strings.substring(profile.realName, 0, 1)}">张</div>
+                    <h2 th:text="${profile.realName}">张三</h2>
+                    <p class="profile-role" th:text="${profile.userTypeName}">学生读者</p>
+                    <dl class="profile-facts">
+                        <div>
+                            <dt>登录账号</dt>
+                            <dd th:text="${profile.username}">student01</dd>
+                        </div>
+                        <div th:if="${profile.readerNo != null}">
+                            <dt>借阅证号</dt>
+                            <dd th:text="${profile.readerNo}">20250001</dd>
+                        </div>
+                        <div>
+                            <dt>信用分</dt>
+                            <dd><span class="credit-score" th:text="${profile.creditScore}">100</span> 分</dd>
+                        </div>
+                        <div>
+                            <dt>账号状态</dt>
+                            <dd>
+                                <span class="status-dot" th:classappend="${profile.status == 1} ? 'is-on' : 'is-off'"></span>
+                                <span th:text="${profile.status == 1 ? '正常' : '已禁用'}">正常</span>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>注册时间</dt>
+                            <dd th:text="${profile.createdAt != null ? #temporals.format(profile.createdAt, 'yyyy-MM-dd') : '—'}">2026-11-21</dd>
+                        </div>
+                    </dl>
+                    <div class="profile-tip">
+                        用户名、借阅证号和角色由系统维护，如需变更请联系图书管理员。
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-8">
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>基本信息</h2>
+                            <p>带 * 的字段为必填项，修改后立即生效。</p>
+                        </div>
+                    </div>
+
+                    <div th:if="${param.updated != null}" class="alert alert-success py-2">
+                        个人资料已保存。
+                    </div>
+
+                    <form th:action="@{/profile}" th:object="${profileForm}" method="post" class="profile-form">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="realName" class="form-label">真实姓名 <span class="required">*</span></label>
+                                <input id="realName" type="text" class="form-control" th:field="*{realName}">
+                                <div class="field-error" th:if="${#fields.hasErrors('realName')}" th:errors="*{realName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="gender" class="form-label">性别</label>
+                                <select id="gender" class="form-select" th:field="*{gender}">
+                                    <option value="0">未填写</option>
+                                    <option value="1">男</option>
+                                    <option value="2">女</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="college" class="form-label">所属学院</label>
+                                <input id="college" type="text" class="form-control" th:field="*{college}">
+                                <div class="field-error" th:if="${#fields.hasErrors('college')}" th:errors="*{college}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="major" class="form-label">专业</label>
+                                <input id="major" type="text" class="form-control" th:field="*{major}">
+                                <div class="field-error" th:if="${#fields.hasErrors('major')}" th:errors="*{major}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="className" class="form-label">班级</label>
+                                <input id="className" type="text" class="form-control" th:field="*{className}">
+                                <div class="field-error" th:if="${#fields.hasErrors('className')}" th:errors="*{className}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">手机号</label>
+                                <input id="phone" type="text" class="form-control" th:field="*{phone}">
+                                <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label for="email" class="form-label">电子邮箱</label>
+                                <input id="email" type="email" class="form-control" th:field="*{email}">
+                                <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <a class="btn btn-outline-secondary" th:href="@{/profile}">重置</a>
+                            <button type="submit" class="btn btn-brand">保存资料</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel mt-4">
+                    <div class="panel-head">
+                        <div>
+                            <h2>修改密码</h2>
+                            <p>修改成功后当前登录状态保持有效，下次登录请使用新密码。</p>
+                        </div>
+                    </div>
+
+                    <div th:if="${param.passwordChanged != null}" class="alert alert-success py-2">
+                        密码已修改，请牢记新密码。
+                    </div>
+                    <div th:if="${passwordError}" class="alert alert-danger py-2" th:text="${passwordError}">
+                        原密码不正确
+                    </div>
+
+                    <form th:action="@{/profile/password}" method="post" class="profile-form">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="oldPassword" class="form-label">原密码 <span class="required">*</span></label>
+                                <input id="oldPassword" name="oldPassword" type="password" class="form-control"
+                                       autocomplete="current-password" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="newPassword" class="form-label">新密码 <span class="required">*</span></label>
+                                <input id="newPassword" name="newPassword" type="password" class="form-control"
+                                       placeholder="6-32 位" autocomplete="new-password" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="confirmPassword" class="form-label">确认新密码 <span class="required">*</span></label>
+                                <input id="confirmPassword" name="confirmPassword" type="password" class="form-control"
+                                       autocomplete="new-password" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-outline-danger">更新密码</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

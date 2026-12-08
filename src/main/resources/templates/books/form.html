@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${formTitle})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('books')}"></nav>
+
+<main class="page-main">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb app-breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/}">首页</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/books}">图书检索</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${formTitle}">新增图书</li>
+            </ol>
+        </nav>
+
+        <div class="page-heading page-heading-compact">
+            <div>
+                <h1 th:text="${formTitle}">新增图书</h1>
+                <p>维护书目元数据与馆藏数量，带 <span class="required-mark">*</span> 的字段为必填项。</p>
+            </div>
+            <a class="btn btn-light" th:href="@{/books}">返回列表</a>
+        </div>
+
+        <form th:action="${formMode == 'create'} ? @{/books/save} : @{/books/{id}/update(id=${book.bookId})}"
+              th:object="${book}" method="post" class="book-form">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <section class="form-card">
+                        <div class="form-card-head">
+                            <span class="form-step">01</span>
+                            <div>
+                                <h2>基本信息</h2>
+                                <p>书名、作者和 ISBN 是检索与去重的关键字段。</p>
+                            </div>
+                        </div>
+
+                        <div th:if="${businessError}" class="alert alert-danger" th:text="${businessError}">
+                            保存失败
+                        </div>
+                        <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+                            <strong>请检查以下字段：</strong>
+                            <ul class="mb-0 mt-1">
+                                <li th:each="err : ${#fields.allErrors()}" th:text="${err}">字段错误</li>
+                            </ul>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label" for="title">书名 <span class="required-mark">*</span></label>
+                                <input id="title" type="text" class="form-control"
+                                       th:field="*{title}" th:classappend="${#fields.hasErrors('title')} ? ' is-invalid'"
+                                       placeholder="例如：红岩" maxlength="200">
+                                <div class="invalid-feedback" th:errors="*{title}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="isbn">ISBN <span class="required-mark">*</span></label>
+                                <input id="isbn" type="text" class="form-control"
+                                       th:field="*{isbn}" th:classappend="${#fields.hasErrors('isbn')} ? ' is-invalid'"
+                                       placeholder="13 位书号" maxlength="20">
+                                <div class="invalid-feedback" th:errors="*{isbn}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="author">作者 <span class="required-mark">*</span></label>
+                                <input id="author" type="text" class="form-control"
+                                       th:field="*{author}" th:classappend="${#fields.hasErrors('author')} ? ' is-invalid'"
+                                       placeholder="多位作者用顿号分隔" maxlength="100">
+                                <div class="invalid-feedback" th:errors="*{author}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="publisher">出版社</label>
+                                <input id="publisher" type="text" class="form-control"
+                                       th:field="*{publisher}" placeholder="例如：中国青年出版社" maxlength="100">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="publishDate">出版日期</label>
+                                <input id="publishDate" type="date" class="form-control" th:field="*{publishDate}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="categoryId">图书分类 <span class="required-mark">*</span></label>
+                                <select id="categoryId" class="form-select"
+                                        th:field="*{categoryId}"
+                                        th:classappend="${#fields.hasErrors('categoryId')} ? ' is-invalid'">
+                                    <option value="">请选择分类</option>
+                                    <option th:each="category : ${categories}"
+                                            th:value="${category.categoryId}"
+                                            th:text="${category.categoryName}">革命历史</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{categoryId}"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="form-card">
+                        <div class="form-card-head">
+                            <span class="form-step">02</span>
+                            <div>
+                                <h2>馆藏与主题</h2>
+                                <p>红色经典标识用于首页推荐和专题筛选，可同时填写主题标签。</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label" for="isRedClassic">馆藏属性</label>
+                                <select id="isRedClassic" class="form-select" th:field="*{isRedClassic}">
+                                    <option value="0">普通馆藏</option>
+                                    <option value="1">红色经典</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label" for="redTheme">红色主题标签</label>
+                                <input id="redTheme" type="text" class="form-control"
+                                       th:field="*{redTheme}" list="themeOptions"
+                                       placeholder="例如：革命历史、英雄人物、红色家书" maxlength="100">
+                                <datalist id="themeOptions">
+                                    <option value="革命历史"></option>
+                                    <option value="英雄人物"></option>
+                                    <option value="红色家书"></option>
+                                    <option value="理想信念"></option>
+                                    <option value="抗战记忆"></option>
+                                </datalist>
+                                <div class="form-text">选择“红色经典”后建议填写主题标签，列表页会直接展示。</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="totalCopies">馆藏总册 <span class="required-mark">*</span></label>
+                                <input id="totalCopies" type="number" min="0" max="99999" class="form-control"
+                                       th:field="*{totalCopies}" th:classappend="${#fields.hasErrors('totalCopies')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{totalCopies}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="availableCopies">可借册数 <span class="required-mark">*</span></label>
+                                <input id="availableCopies" type="number" min="0" max="99999" class="form-control"
+                                       th:field="*{availableCopies}" th:classappend="${#fields.hasErrors('availableCopies')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{availableCopies}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="price">定价（元）</label>
+                                <input id="price" type="number" step="0.01" min="0" class="form-control"
+                                       th:field="*{price}" th:classappend="${#fields.hasErrors('price')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{price}"></div>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label class="form-label" for="location">馆藏位置</label>
+                                <input id="location" type="text" class="form-control"
+                                       th:field="*{location}" placeholder="例如：三楼A区-01-01" maxlength="100">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="status">上架状态</label>
+                                <select id="status" class="form-select" th:field="*{status}">
+                                    <option value="1">上架</option>
+                                    <option value="0">下架</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="coverUrl">封面地址</label>
+                                <input id="coverUrl" type="url" class="form-control"
+                                       th:field="*{coverUrl}" placeholder="https://example.com/cover.jpg" maxlength="255">
+                                <div class="form-text">可填写网络图片地址；留空时页面会显示书名首字封面。</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="summary">内容简介</label>
+                                <textarea id="summary" class="form-control" rows="5"
+                                          th:field="*{summary}" placeholder="简要介绍图书内容与红色主题价值"></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="form-actions">
+                        <a class="btn btn-light btn-lg" th:href="@{/books}">取消</a>
+                        <button type="submit" class="btn btn-brand btn-lg"
+                                th:text="${formMode == 'create' ? '保存并查看' : '保存修改'}">保存并查看</button>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <aside class="form-aside">
+                        <div class="aside-card">
+                            <h3>填写提示</h3>
+                            <ul>
+                                <li>ISBN 必须唯一，重复时系统会拒绝保存。</li>
+                                <li>可借册数不能大于馆藏总册，保存时会再次校验。</li>
+                                <li>“红色经典”标识会进入首页推荐和专题筛选。</li>
+                                <li>封面留空时使用书名首字生成主题封面。</li>
+                            </ul>
+                        </div>
+                        <div class="aside-card aside-card-red">
+                            <span class="section-kicker">RED CLASSIC</span>
+                            <h3>主题标签建议</h3>
+                            <p>革命历史 · 英雄人物 · 红色家书 · 理想信念 · 抗战记忆</p>
+                            <p class="mb-0 small">统一主题词便于统计和专题书单组织。</p>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

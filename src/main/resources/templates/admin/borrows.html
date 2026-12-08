@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('借阅管理')}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('borrows')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('借阅管理', '办理借阅、归还与续借，所有操作同步副本状态与可借数量')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="filter-panel">
+                <form method="get" th:action="@{/admin/borrows}" th:object="${query}" class="row g-3 align-items-end">
+                    <div class="col-lg-4">
+                        <label class="form-label" for="keyword">关键字</label>
+                        <input class="form-control" id="keyword" th:field="*{keyword}"
+                               placeholder="读者姓名、借阅证号或书名">
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="form-label" for="status">借阅状态</label>
+                        <select class="form-select" id="status" th:field="*{status}">
+                            <option value="">全部状态</option>
+                            <option value="1">待取书</option>
+                            <option value="2">借阅中</option>
+                            <option value="3">已归还</option>
+                            <option value="4">逾期</option>
+                            <option value="5">已取消</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="overdue"
+                                   th:field="*{overdue}" value="true">
+                            <label class="form-check-label" for="overdue">只看逾期</label>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 d-flex gap-2">
+                        <button class="btn btn-danger flex-grow-1" type="submit">查询</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/admin/borrows}">重置</a>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>借阅记录</h2>
+                        <p>共 <strong th:text="${page.total}">0</strong> 条；应还日期早于今天且未归还的记录自动标记逾期。</p>
+                    </div>
+                    <a class="btn btn-danger" th:href="@{/admin/borrows/new}">＋ 办理借阅</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle">
+                        <thead>
+                        <tr>
+                            <th>读者</th>
+                            <th>图书 / 副本</th>
+                            <th>借出</th>
+                            <th>应还</th>
+                            <th>状态</th>
+                            <th>经办人</th>
+                            <th class="text-end">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${page.records}" th:classappend="${row.overdue} ? 'row-overdue' : ''">
+                            <td>
+                                <strong th:text="${row.readerName}">张三</strong>
+                                <small class="d-block text-muted" th:text="${row.readerNo}">20250001</small>
+                            </td>
+                            <td>
+                                <strong th:text="${row.bookTitle}">红岩</strong>
+                                <small class="d-block text-muted">
+                                    <span th:text="${row.barcode}">BC1001</span>
+                                    <span th:if="${row.location != null}" th:text="${' · ' + row.location}"></span>
+                                </small>
+                            </td>
+                            <td th:text="${row.borrowDate != null ? #temporals.format(row.borrowDate, 'yyyy-MM-dd HH:mm') : '—'}">2026-11-01</td>
+                            <td>
+                                <span th:text="${row.dueDate != null ? #temporals.format(row.dueDate, 'yyyy-MM-dd') : '—'}">2026-12-01</span>
+                                <span th:if="${row.overdue}" class="tag tag-red ms-1">逾期</span>
+                            </td>
+                            <td>
+                                <span class="status-dot"
+                                      th:classappend="${row.status == 3 ? ' status-on' : (row.status == 4 ? ' status-off' : ' status-warn')}"
+                                      th:text="${row.statusText}">借阅中</span>
+                            </td>
+                            <td th:text="${row.operatorName != null ? row.operatorName : '—'}">李馆员</td>
+                            <td class="text-end text-nowrap">
+                                <form class="d-inline" th:if="${row.status == 2 or row.status == 1}"
+                                      th:action="@{/admin/borrows/{id}/return(id=${row.borrowId})}" method="post"
+                                      data-confirm="确认归还这本图书吗？">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">归还</button>
+                                </form>
+                                <form class="d-inline" th:if="${row.status == 2}"
+                                      th:action="@{/admin/borrows/{id}/renew(id=${row.borrowId})}" method="post"
+                                      data-confirm="确认续借一次吗？">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">续借</button>
+                                </form>
+                                <span th:if="${row.status != 1 and row.status != 2}" class="text-muted small">—</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(page.records)}">
+                            <td colspan="7" class="text-center text-muted py-5">没有符合条件的借阅记录</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pager" th:if="${page.pages > 1}">
+                    <span>第 <strong th:text="${page.pageNum}">1</strong> / <span th:text="${page.pages}">1</span> 页</span>
+                    <div class="pager-links">
+                        <a th:if="${page.pageNum > 1}"
+                           th:href="@{/admin/borrows(pageNum=${page.pageNum - 1},keyword=${query.keyword},status=${query.status},overdue=${query.overdue})}">上一页</a>
+                        <a th:each="i : ${#numbers.sequence(page.startPage, page.endPage)}"
+                           th:href="@{/admin/borrows(pageNum=${i},keyword=${query.keyword},status=${query.status},overdue=${query.overdue})}"
+                           th:text="${i}" th:classappend="${i == page.pageNum} ? ' current' : ''">1</a>
+                        <a th:if="${page.pageNum < page.pages}"
+                           th:href="@{/admin/borrows(pageNum=${page.pageNum + 1},keyword=${query.keyword},status=${query.status},overdue=${query.overdue})}">下一页</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

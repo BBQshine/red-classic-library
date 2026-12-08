@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('图书检索')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('books')}"></nav>
+
+<main class="page-main">
+    <div class="container">
+        <div class="page-heading">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb app-breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/}">首页</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">图书检索</li>
+                    </ol>
+                </nav>
+                <h1>馆藏检索</h1>
+                <p>按书名、作者、分类或红色主题查找馆藏，实时查看可借状态。</p>
+            </div>
+            <a th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType <= 2}"
+               class="btn btn-brand" th:href="@{/books/new}">
+                <span class="btn-plus">＋</span> 新增图书
+            </a>
+        </div>
+
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <!-- 筛选条件 -->
+        <section class="filter-card">
+            <form th:action="@{/books}" method="get" class="row g-3 align-items-end">
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label" for="title">书名</label>
+                    <input id="title" name="title" type="text" class="form-control"
+                           th:value="${query.title}" placeholder="输入书名关键字">
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label" for="author">作者</label>
+                    <input id="author" name="author" type="text" class="form-control"
+                           th:value="${query.author}" placeholder="输入作者关键字">
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label" for="categoryId">分类</label>
+                    <select id="categoryId" name="categoryId" class="form-select">
+                        <option value="">全部分类</option>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.categoryId}"
+                                th:text="${category.categoryName}"
+                                th:selected="${query.categoryId != null and query.categoryId == category.categoryId}">
+                            革命历史
+                        </option>
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label" for="isRedClassic">馆藏属性</label>
+                    <select id="isRedClassic" name="isRedClassic" class="form-select">
+                        <option value="">全部馆藏</option>
+                        <option value="1" th:selected="${query.isRedClassic != null and query.isRedClassic == 1}">红色经典</option>
+                        <option value="0" th:selected="${query.isRedClassic != null and query.isRedClassic == 0}">普通馆藏</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label" for="pageSize">每页</label>
+                    <select id="pageSize" name="pageSize" class="form-select">
+                        <option value="8" th:selected="${query.pageSize == 8}">8 条</option>
+                        <option value="10" th:selected="${query.pageSize == 10}">10 条</option>
+                        <option value="20" th:selected="${query.pageSize == 20}">20 条</option>
+                    </select>
+                </div>
+
+                <div class="col-12 d-flex gap-2 justify-content-end filter-actions">
+                    <a class="btn btn-light" th:href="@{/books}">重置</a>
+                    <button type="submit" class="btn btn-brand">查询</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 结果列表 -->
+        <section class="result-card">
+            <div class="result-head">
+                <div>
+                    共找到 <strong th:text="${page.total}">0</strong> 条馆藏
+                    <span class="text-muted" th:if="${query.title != null and !#strings.isEmpty(query.title)}">
+                        ，书名包含“<span th:text="${query.title}"></span>”
+                    </span>
+                    <span class="text-muted" th:if="${query.author != null and !#strings.isEmpty(query.author)}">
+                        ，作者包含“<span th:text="${query.author}"></span>”
+                    </span>
+                </div>
+                <div class="text-muted small">
+                    第 <span th:text="${page.pageNum}">1</span> / <span th:text="${page.pages}">1</span> 页
+                </div>
+            </div>
+
+            <div class="table-responsive" th:if="${!#lists.isEmpty(page.records)}">
+                <table class="table app-table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th class="cover-col">封面</th>
+                        <th>书名 / ISBN</th>
+                        <th>作者</th>
+                        <th>分类</th>
+                        <th>主题</th>
+                        <th class="text-center">可借 / 馆藏</th>
+                        <th>状态</th>
+                        <th class="text-end">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="book : ${page.records}">
+                        <td>
+                            <a th:href="@{/books/{id}(id=${book.bookId})}" class="mini-cover">
+                                <span th:text="${#strings.substring(book.title, 0, 1)}">红</span>
+                                <img th:if="${book.coverUrl != null and !#strings.isEmpty(book.coverUrl)}"
+                                     th:src="${book.coverUrl}" th:alt="${book.title}" loading="lazy"
+                                     onerror="this.remove()">
+                            </a>
+                        </td>
+                        <td>
+                            <a class="table-title" th:href="@{/books/{id}(id=${book.bookId})}"
+                               th:text="${book.title}">红岩</a>
+                            <div class="table-sub" th:text="${book.isbn}">9787500601593</div>
+                        </td>
+                        <td th:text="${book.author}">罗广斌、杨益言</td>
+                        <td th:text="${categoryNames[book.categoryId] ?: '未分类'}">革命历史</td>
+                        <td>
+                            <span th:if="${book.isRedClassic == 1}" class="badge badge-red"
+                                  th:text="${book.redTheme != null and !#strings.isEmpty(book.redTheme) ? book.redTheme : '红色经典'}">红色经典</span>
+                            <span th:unless="${book.isRedClassic == 1}" class="badge badge-soft">普通馆藏</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="stock-strong" th:text="${book.availableCopies}">4</span>
+                            <span class="text-muted"> / </span>
+                            <span th:text="${book.totalCopies}">5</span>
+                        </td>
+                        <td>
+                            <span th:if="${book.status == 1 and book.availableCopies > 0}" class="status-pill status-on">可借</span>
+                            <span th:if="${book.status == 1 and book.availableCopies == 0}" class="status-pill status-wait">可预约</span>
+                            <span th:unless="${book.status == 1}" class="status-pill status-off">下架</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="table-actions">
+                                <a class="btn btn-sm btn-light" th:href="@{/books/{id}(id=${book.bookId})}">详情</a>
+                                <th:block th:if="${book.status == 1 and book.availableCopies == 0}">
+                                    <span th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType == 3 and reservedBookIds.contains(book.bookId)}"
+                                          class="badge badge-soft">已预约</span>
+                                    <form th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType == 3 and !reservedBookIds.contains(book.bookId)}"
+                                          th:action="@{/books/{id}/reserve(id=${book.bookId})}" method="post"
+                                          class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-brand">预约</button>
+                                    </form>
+                                    <a th:if="${session.LOGIN_USER == null}"
+                                       class="btn btn-sm btn-outline-brand"
+                                       th:href="@{/login(redirect=${'/books/' + book.bookId})}">登录预约</a>
+                                    <span th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType != 3}"
+                                          class="badge badge-soft">已借完</span>
+                                </th:block>
+                                <a th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType <= 2}"
+                                   class="btn btn-sm btn-outline-brand"
+                                   th:href="@{/books/{id}/edit(id=${book.bookId})}">编辑</a>
+                                <form th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType <= 2}"
+                                      th:action="@{/books/{id}/delete(id=${book.bookId})}" method="post"
+                                      class="d-inline"
+                                      th:attr="data-confirm=|确定删除《${book.title}》吗？删除后不可恢复。|">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(page.records)}">
+                <div class="empty-mark">阅</div>
+                <h3>没有找到匹配的图书</h3>
+                <p>试试更换关键字，或清空筛选条件查看全部馆藏。</p>
+                <a class="btn btn-brand" th:href="@{/books}">查看全部馆藏</a>
+            </div>
+
+            <div class="pagination-wrap" th:if="${page.pages > 1}">
+                <nav aria-label="图书分页">
+                    <ul class="pagination app-pagination mb-0">
+                        <li class="page-item" th:classappend="${page.pageNum == 1} ? 'disabled' : ''">
+                            <a class="page-link"
+                               th:href="@{/books(pageNum=${page.pageNum - 1}, pageSize=${page.pageSize}, title=${query.title}, author=${query.author}, categoryId=${query.categoryId}, isRedClassic=${query.isRedClassic})}">上一页</a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(page.startPage, page.endPage)}"
+                            th:classappend="${i == page.pageNum} ? 'active' : ''">
+                            <a class="page-link" th:text="${i}"
+                               th:href="@{/books(pageNum=${i}, pageSize=${page.pageSize}, title=${query.title}, author=${query.author}, categoryId=${query.categoryId}, isRedClassic=${query.isRedClassic})}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${page.pageNum == page.pages} ? 'disabled' : ''">
+                            <a class="page-link"
+                               th:href="@{/books(pageNum=${page.pageNum + 1}, pageSize=${page.pageSize}, title=${query.title}, author=${query.author}, categoryId=${query.categoryId}, isRedClassic=${query.isRedClassic})}">下一页</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

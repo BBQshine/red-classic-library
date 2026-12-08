@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('我的罚金')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('my-fines')}"></nav>
+
+<main class="page-shell">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <section class="page-hero compact">
+            <span class="section-kicker">MY FINES</span>
+            <h1>我的罚金</h1>
+            <p>逾期归还图书会产生罚金，请到图书馆服务台办理缴纳。</p>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>罚金记录</h2>
+                    <p>共 <strong th:text="${page.total}">0</strong> 条；未缴记录在缴清前会持续保留。</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table admin-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>图书</th>
+                        <th>借阅日期</th>
+                        <th>应还日期</th>
+                        <th>类型</th>
+                        <th>金额</th>
+                        <th>状态</th>
+                        <th>备注</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${page.records}">
+                        <td>
+                            <strong th:text="${row.bookTitle}">红岩</strong>
+                            <small class="d-block text-muted" th:text="${row.barcode}">BC1001</small>
+                        </td>
+                        <td th:text="${row.borrowDate != null ? #temporals.format(row.borrowDate, 'yyyy-MM-dd') : '—'}">2026-08-01</td>
+                        <td th:text="${row.dueDate != null ? #temporals.format(row.dueDate, 'yyyy-MM-dd') : '—'}">2026-09-01</td>
+                        <td th:text="${row.fineTypeText}">逾期罚金</td>
+                        <td><strong class="amount" th:text="${'¥' + row.amount}">¥16.20</strong></td>
+                        <td>
+                            <span class="status-dot" th:classappend="${' ' + row.payStatusClass}"
+                                  th:text="${row.payStatusText}">未缴</span>
+                        </td>
+                        <td class="text-muted small" th:text="${row.remark != null ? row.remark : '—'}">逾期 81 天</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.records)}">
+                        <td colspan="7" class="text-center text-muted py-5">没有罚金记录，请继续保持按时归还。</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

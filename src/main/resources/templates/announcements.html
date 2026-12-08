@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('公告资讯')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('announcements')}"></nav>
+
+<main class="page-shell">
+    <div class="container">
+        <div class="page-heading">
+            <div>
+                <div class="eyebrow">NEWS &amp; ACTIVITIES</div>
+                <h1>公告资讯</h1>
+                <p>图书馆通知、红色阅读活动与思政主题资讯。</p>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="announcement-list">
+            <a class="announcement-card" th:each="item : ${announcements}"
+               th:href="@{/announcements/{id}(id=${item.announcementId})}">
+                <div class="announcement-date">
+                    <strong th:text="${item.publishTime != null ? #temporals.format(item.publishTime, 'dd') : '--'}">21</strong>
+                    <span th:text="${item.publishTime != null ? #temporals.format(item.publishTime, 'yyyy.MM') : '2026.11'}">2026.11</span>
+                </div>
+                <div class="announcement-body">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="tag tag-red" th:if="${item.type == 2}">阅读活动</span>
+                        <span class="tag tag-gold" th:if="${item.type == 3}">思政资讯</span>
+                        <span class="tag tag-muted" th:if="${item.type == 1}">通知公告</span>
+                        <small class="text-muted" th:text="${#temporals.format(item.publishTime, 'yyyy-MM-dd HH:mm')}">2026-11-21</small>
+                    </div>
+                    <h2 th:text="${item.title}">红色经典读书月活动通知</h2>
+                    <p th:text="${#strings.abbreviate(item.content, 120)}">活动简介</p>
+                </div>
+                <span class="announcement-arrow">→</span>
+            </a>
+
+            <div th:if="${#lists.isEmpty(announcements)}" class="empty-state">
+                <strong>暂无公告</strong>
+                <p>管理员发布通知后会显示在这里。</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

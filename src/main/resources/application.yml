@@ -1,0 +1,46 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      # 登录会话 30 分钟无操作后失效
+      timeout: 30m
+      # 只用 Cookie 跟踪会话，避免地址栏出现 ;jsessionid=
+      tracking-modes: cookie
+
+spring:
+  application:
+    name: red-classic-library
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库名与 src/main/resources/db/red_classic_library.sql 中保持一致
+    url: jdbc:mysql://localhost:3306/red_classic_library?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+
+  thymeleaf:
+    # 开发阶段关闭模板缓存，修改 HTML 后刷新即可看到效果
+    cache: false
+    encoding: UTF-8
+    mode: HTML
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  configuration:
+    # 数据库下划线字段自动映射为 Java 驼峰属性
+    map-underscore-to-camel-case: true
+    # 开发阶段打印 SQL，便于观察分页与条件拼接
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+    db-config:
+      # 主键使用数据库自增
+      id-type: auto
+
+logging:
+  level:
+    com.example.redclassic: debug

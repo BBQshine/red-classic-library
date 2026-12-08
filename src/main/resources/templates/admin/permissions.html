@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('权限说明')}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('permissions')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('权限说明', '三类角色的职责边界与功能矩阵，前端菜单和后端拦截保持一致')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="role-cards">
+                <article class="role-card role-card-red">
+                    <span class="role-badge">1</span>
+                    <h2>超级管理员</h2>
+                    <p>对系统全局负责，关注权限边界、数据安全与运行审计。</p>
+                    <ul>
+                        <li>后台账号、角色与系统参数</li>
+                        <li>全馆图书、分类、读者与借阅</li>
+                        <li>公告发布、下线与内容审核</li>
+                        <li>操作日志与全馆统计</li>
+                    </ul>
+                </article>
+                <article class="role-card">
+                    <span class="role-badge">2</span>
+                    <h2>图书管理员</h2>
+                    <p>承担馆藏与流通的日常业务，是系统使用频率最高的角色。</p>
+                    <ul>
+                        <li>图书、副本、分类与主题维护</li>
+                        <li>借阅、归还、续借与逾期处理</li>
+                        <li>读者档案、启停与密码重置</li>
+                        <li>公告与阅读活动运营</li>
+                    </ul>
+                </article>
+                <article class="role-card role-card-muted">
+                    <span class="role-badge">3</span>
+                    <h2>学生读者</h2>
+                    <p>以检索、阅读和自助查询为主，不接触馆藏维护。</p>
+                    <ul>
+                        <li>馆藏检索、详情与公告浏览</li>
+                        <li>查看本人借阅记录</li>
+                        <li>维护个人资料</li>
+                        <li>无新增、编辑、删除权限</li>
+                    </ul>
+                </article>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>功能权限矩阵</h2>
+                        <p>“✔”表示具备该项权限，“—”表示前端不展示且后端拦截。</p>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table permission-table align-middle">
+                        <thead>
+                        <tr>
+                            <th>功能模块</th>
+                            <th>超级管理员</th>
+                            <th>图书管理员</th>
+                            <th>学生读者</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${matrix}">
+                            <td th:text="${item.module}">图书维护</td>
+                            <td class="perm-yes" th:text="${item.superAdmin}">✔ 全部</td>
+                            <td class="perm-mid" th:text="${item.librarian}">✔ 馆藏维护</td>
+                            <td class="perm-no" th:text="${item.student}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div><h2>拦截规则</h2><p>权限不是只靠隐藏菜单，服务端会做二次校验。</p></div>
+                </div>
+                <div class="rule-list">
+                    <div><code>/admin/**</code><span>超级管理员、图书管理员可访问；学生跳转检索页并提示。</span></div>
+                    <div><code>/admin/system</code><span>仅超级管理员；图书管理员跳转看板并提示“仅超管开放”。</span></div>
+                    <div><code>/books/new</code> <code>/books/*/edit</code><span>仅管理员与馆员；学生只读。</span></div>
+                    <div><code>/my/**</code><span>登录即可访问，用于学生查看本人借阅。</span></div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('登录')}"></head>
+<body class="login-page">
+
+<div class="login-shell">
+    <section class="login-brand-panel">
+        <div class="login-brand-top">
+            <span class="brand-mark brand-mark-lg">红</span>
+            <div>
+                <h1>红色经典</h1>
+                <p>图书资源管理系统</p>
+            </div>
+        </div>
+
+        <div class="login-quote">
+            <p class="quote-mark">“</p>
+            <blockquote>
+                读一本好书，就是和许多高尚的人谈话。<br>
+                读一部红色经典，就是走近一段信仰的历史。
+            </blockquote>
+            <p class="quote-sub">让红色阅读融入日常，让信仰的力量触手可及。</p>
+        </div>
+
+        <div class="login-feature-list">
+            <div class="login-feature">
+                <span>01</span>
+                <div>
+                    <strong>主题化馆藏</strong>
+                    <p>红色经典标识与革命历史、英雄人物、红色家书等主题标签。</p>
+                </div>
+            </div>
+            <div class="login-feature">
+                <span>02</span>
+                <div>
+                    <strong>一站式检索</strong>
+                    <p>按书名、作者、分类快速定位馆藏，实时查看可借状态。</p>
+                </div>
+            </div>
+            <div class="login-feature">
+                <span>03</span>
+                <div>
+                    <strong>角色化后台</strong>
+                    <p>管理员维护馆藏，读者浏览检索，职责边界清晰。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="login-form-panel">
+        <div class="login-form-wrap">
+            <div class="d-lg-none login-mobile-brand">
+                <span class="brand-mark">红</span>
+                <strong>红色经典图书资源管理系统</strong>
+            </div>
+
+            <h2>欢迎回来</h2>
+            <p class="login-subtitle">请使用系统账号登录，继续你的红色阅读之旅。</p>
+
+            <div th:if="${param.logout != null}" class="alert alert-success py-2">
+                你已安全退出登录。
+            </div>
+            <div th:if="${error}" class="alert alert-danger py-2" th:text="${error}">
+                用户名或密码错误
+            </div>
+
+            <form th:action="@{/login}" method="post" class="login-form">
+                <input type="hidden" name="redirect" th:value="${redirect}">
+
+                <div class="mb-3">
+                    <label for="username" class="form-label">登录账号</label>
+                    <input id="username" name="username" type="text" class="form-control form-control-lg"
+                           th:value="${username}" placeholder="请输入用户名" autocomplete="username" required autofocus>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">登录密码</label>
+                    <div class="input-group input-group-lg">
+                        <input id="password" name="password" type="password" class="form-control"
+                               placeholder="请输入密码" autocomplete="current-password" required>
+                        <button class="btn btn-outline-secondary password-toggle" type="button"
+                                data-target="password" aria-label="显示或隐藏密码">显示</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-brand btn-lg w-100 login-submit">登 录</button>
+            </form>
+
+            <div class="demo-accounts">
+                <div class="demo-title"><span>演示账号</span></div>
+                <div class="demo-grid">
+                    <button type="button" class="demo-account" data-demo-user="admin" data-demo-password="123456">
+                        <strong>超级管理员</strong>
+                        <span>admin / 123456</span>
+                    </button>
+                    <button type="button" class="demo-account" data-demo-user="librarian01" data-demo-password="123456">
+                        <strong>图书管理员</strong>
+                        <span>librarian01 / 123456</span>
+                    </button>
+                    <button type="button" class="demo-account" data-demo-user="student01" data-demo-password="123456">
+                        <strong>学生读者</strong>
+                        <span>student01 / 123456</span>
+                    </button>
+                </div>
+                <p class="demo-tip">点击账号卡片可自动填充，仅用于课程设计演示。</p>
+            </div>
+
+            <p class="login-register">
+                还没有读者账号？<a th:href="@{/register}">立即注册</a>
+            </p>
+
+            <p class="login-back">
+                <a th:href="@{/}">← 返回首页浏览馆藏</a>
+            </p>
+        </div>
+    </section>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

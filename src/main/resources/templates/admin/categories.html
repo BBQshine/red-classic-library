@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('分类管理')}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('categories')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('分类管理', '维护图书分类体系，分类下有图书时禁止删除')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>分类列表</h2>
+                        <p>共 <strong th:text="${#lists.size(rows)}">4</strong> 个分类，红色经典作为一级分类单独维护。</p>
+                    </div>
+                    <a class="btn btn-danger" th:href="@{/admin/categories/new}">＋ 新增分类</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle">
+                        <thead>
+                        <tr>
+                            <th>分类编码</th>
+                            <th>分类名称</th>
+                            <th>父分类</th>
+                            <th>排序</th>
+                            <th>图书数</th>
+                            <th>状态</th>
+                            <th class="text-end">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${rows}">
+                            <td><code th:text="${row.category.categoryCode}">RED</code></td>
+                            <td><strong th:text="${row.category.categoryName}">红色经典</strong></td>
+                            <td>
+                                <span th:if="${row.category.parentId == null}" class="text-muted">一级分类</span>
+                                <span th:if="${row.category.parentId != null}" th:text="${row.category.parentId}">—</span>
+                            </td>
+                            <td th:text="${row.category.sortNo}">1</td>
+                            <td>
+                                <span class="tag tag-muted" th:text="${row.bookCount} + ' 种'">5 种</span>
+                            </td>
+                            <td>
+                                <span th:if="${row.category.status == 1}" class="status-dot status-on">启用</span>
+                                <span th:if="${row.category.status != 1}" class="status-dot status-off">停用</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   th:href="@{/admin/categories/{id}/edit(id=${row.category.categoryId})}">编辑</a>
+                                <form class="d-inline" th:action="@{/admin/categories/{id}/delete(id=${row.category.categoryId})}"
+                                      method="post" th:attr="data-confirm=${'确定删除分类《' + row.category.categoryName + '》吗？'}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            th:disabled="${row.bookCount > 0}"
+                                            th:title="${row.bookCount > 0 ? '分类下仍有图书，不能删除' : '删除分类'}">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(rows)}">
+                            <td colspan="7" class="text-center text-muted py-5">暂无分类数据</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

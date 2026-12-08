@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${formTitle})}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('categories')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar(${formTitle}, '分类编码用于统计和筛选，建议使用大写字母')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="alert alert-danger" th:if="${businessError}" th:text="${businessError}">保存失败</div>
+
+            <section class="panel form-panel">
+                <form th:action="${formMode == 'create'} ? @{/admin/categories/save} : @{/admin/categories/{id}/update(id=${category.categoryId})}"
+                      th:object="${category}" method="post">
+                    <div class="form-section">
+                        <div class="form-section-head">
+                            <span>01</span>
+                            <div>
+                                <h2>分类信息</h2>
+                                <p>分类编码、名称和排序决定前台筛选与展示顺序。</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label" for="categoryCode">分类编码 *</label>
+                                <input class="form-control" id="categoryCode" th:field="*{categoryCode}"
+                                       placeholder="如 RED、LIT" maxlength="50" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="categoryName">分类名称 *</label>
+                                <input class="form-control" id="categoryName" th:field="*{categoryName}"
+                                       placeholder="如 红色经典" maxlength="100" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="parentId">父分类 ID</label>
+                                <input class="form-control" id="parentId" th:field="*{parentId}"
+                                       type="number" min="1" placeholder="留空表示一级分类">
+                                <div class="form-text">课程设计主要使用一级分类，预留父子层级。</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="sortNo">排序号</label>
+                                <input class="form-control" id="sortNo" th:field="*{sortNo}" type="number" min="0">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="status">状态</label>
+                                <select class="form-select" id="status" th:field="*{status}">
+                                    <option value="1">启用</option>
+                                    <option value="0">停用</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a class="btn btn-outline-secondary" th:href="@{/admin/categories}">取消</a>
+                        <button class="btn btn-danger" type="submit">保存分类</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

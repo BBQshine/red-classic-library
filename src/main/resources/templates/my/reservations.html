@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('我的预约')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('my-reservations')}"></nav>
+
+<main class="page-shell">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <section class="page-hero compact">
+            <span class="section-kicker">MY RESERVATIONS</span>
+            <h1>我的预约</h1>
+            <p>查看排队进度；到书后请在保留期内到馆取书。</p>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>预约记录</h2>
+                    <p>共 <strong th:text="${page.total}">0</strong> 条；同一本书请勿重复预约。</p>
+                </div>
+                <a class="btn btn-outline-secondary" th:href="@{/books}">继续检索</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table admin-table align-middle">
+                    <thead>
+                    <tr>
+                        <th>图书</th>
+                        <th>排队号</th>
+                        <th>预约时间</th>
+                        <th>失效时间</th>
+                        <th>状态</th>
+                        <th class="text-end">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${page.records}">
+                        <td>
+                            <strong th:text="${row.bookTitle}">红岩</strong>
+                            <small class="d-block text-muted" th:text="${row.isbn}">9787500601593</small>
+                        </td>
+                        <td><span class="queue-no" th:text="${'#' + row.queueNo}">#1</span></td>
+                        <td th:text="${row.reserveTime != null ? #temporals.format(row.reserveTime, 'yyyy-MM-dd HH:mm') : '—'}">2026-11-21</td>
+                        <td th:text="${row.expireTime != null ? #temporals.format(row.expireTime, 'yyyy-MM-dd HH:mm') : '—'}">2026-12-21</td>
+                        <td>
+                            <span class="status-dot" th:classappend="${' ' + row.statusClass}"
+                                  th:text="${row.statusText}">排队中</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <form class="d-inline" th:if="${row.canCancel}"
+                                  th:action="@{/my/reservations/{id}/cancel(id=${row.reservationId})}"
+                                  method="post" data-confirm="确定取消这条预约吗？">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">取消预约</button>
+                            </form>
+                            <span th:if="${!row.canCancel}" class="text-muted small">—</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.records)}">
+                        <td colspan="6" class="text-center text-muted py-5">
+                            还没有预约记录，去<a th:href="@{/books}">馆藏检索</a>看看无可借副本的书目。
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

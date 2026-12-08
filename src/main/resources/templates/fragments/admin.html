@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' · 管理后台 · 红色经典图书资源管理系统'">管理后台</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<!-- 管理端侧边栏 -->
+<aside th:fragment="sidebar(active)" class="admin-sidebar">
+    <a class="admin-brand" th:href="@{/admin/dashboard}">
+        <span class="brand-mark">红</span>
+        <span class="brand-text">
+            <strong>红色经典</strong>
+            <small>管理后台</small>
+        </span>
+    </a>
+
+    <div class="admin-role">
+        <span class="admin-role-dot"></span>
+        <div>
+            <strong th:text="${session.LOGIN_USER.realName}">管理员</strong>
+            <small th:text="${session.LOGIN_USER.userTypeName}">超级管理员</small>
+        </div>
+    </div>
+
+    <nav class="admin-nav">
+        <div class="admin-nav-group">
+            <span class="admin-nav-label">工作台</span>
+            <a class="admin-nav-link" th:classappend="${active == 'dashboard'} ? ' active' : ''"
+               th:href="@{/admin/dashboard}">
+                <span class="nav-mark">览</span>管理看板
+            </a>
+        </div>
+
+        <div class="admin-nav-group">
+            <span class="admin-nav-label">馆藏管理</span>
+            <a class="admin-nav-link" th:classappend="${active == 'books'} ? ' active' : ''"
+               th:href="@{/books}">
+                <span class="nav-mark">书</span>馆藏检索
+            </a>
+            <a class="admin-nav-link" th:href="@{/books/new}">
+                <span class="nav-mark">增</span>新增图书
+            </a>
+            <a class="admin-nav-link" th:classappend="${active == 'categories'} ? ' active' : ''"
+               th:href="@{/admin/categories}">
+                <span class="nav-mark">类</span>分类管理
+            </a>
+        </div>
+
+        <div class="admin-nav-group">
+            <span class="admin-nav-label">流通服务</span>
+            <a class="admin-nav-link" th:classappend="${active == 'borrows'} ? ' active' : ''"
+               th:href="@{/admin/borrows}">
+                <span class="nav-mark">借</span>借阅管理
+            </a>
+            <a class="admin-nav-link" th:classappend="${active == 'reservations'} ? ' active' : ''"
+               th:href="@{/admin/reservations}">
+                <span class="nav-mark">约</span>预约管理
+            </a>
+            <a class="admin-nav-link" th:classappend="${active == 'fines'} ? ' active' : ''"
+               th:href="@{/admin/fines}">
+                <span class="nav-mark">罚</span>罚金管理
+            </a>
+            <a class="admin-nav-link" th:classappend="${active == 'readers'} ? ' active' : ''"
+               th:href="@{/admin/readers}">
+                <span class="nav-mark">读</span>读者管理
+            </a>
+        </div>
+
+        <div class="admin-nav-group">
+            <span class="admin-nav-label">内容运营</span>
+            <a class="admin-nav-link" th:classappend="${active == 'announcements'} ? ' active' : ''"
+               th:href="@{/admin/announcements}">
+                <span class="nav-mark">告</span>公告管理
+            </a>
+        </div>
+
+        <div class="admin-nav-group">
+            <span class="admin-nav-label">权限与系统</span>
+            <a class="admin-nav-link" th:classappend="${active == 'permissions'} ? ' active' : ''"
+               th:href="@{/admin/permissions}">
+                <span class="nav-mark">权</span>权限说明
+            </a>
+            <a class="admin-nav-link" th:if="${session.LOGIN_USER.userType == 1}"
+               th:classappend="${active == 'system'} ? ' active' : ''"
+               th:href="@{/admin/system}">
+                <span class="nav-mark">设</span>系统管理
+            </a>
+        </div>
+    </nav>
+
+    <div class="admin-sidebar-foot">
+        <a th:href="@{/}">← 返回前台</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">退出登录</button>
+        </form>
+    </div>
+</aside>
+
+<!-- 管理端顶栏 -->
+<header th:fragment="topbar(title, subtitle)" class="admin-topbar">
+    <div>
+        <div class="admin-breadcrumb">管理后台 <span>/</span> <span th:text="${title}">看板</span></div>
+        <h1 th:text="${title}">管理看板</h1>
+        <p th:if="${subtitle != null}" th:text="${subtitle}">馆藏与流通概览</p>
+    </div>
+    <div class="admin-topbar-actions">
+        <button class="btn btn-sm admin-menu-btn" type="button" data-admin-menu aria-label="打开管理菜单">☰ 菜单</button>
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{/books}">前台检索</a>
+        <div class="user-chip user-chip-dark">
+            <span class="user-avatar" th:text="${#strings.substring(session.LOGIN_USER.realName, 0, 1)}">管</span>
+            <div class="user-meta">
+                <strong th:text="${session.LOGIN_USER.realName}">管理员</strong>
+                <small th:text="${session.LOGIN_USER.userTypeName}">超级管理员</small>
+            </div>
+        </div>
+    </div>
+</header>
+
+</body>
+</html>

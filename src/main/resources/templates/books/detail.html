@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${book.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('books')}"></nav>
+
+<main class="page-main">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb app-breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/}">首页</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/books}">图书检索</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${book.title}">红岩</li>
+            </ol>
+        </nav>
+
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <section class="detail-card">
+            <div class="detail-cover-wrap">
+                <div class="detail-cover">
+                    <span class="detail-cover-letter" th:text="${#strings.substring(book.title, 0, 1)}">红</span>
+                    <img th:if="${book.coverUrl != null and !#strings.isEmpty(book.coverUrl)}"
+                         th:src="${book.coverUrl}" th:alt="${book.title}" onerror="this.remove()">
+                </div>
+                <div class="detail-cover-caption">
+                    <span th:if="${book.isRedClassic == 1}" class="badge badge-red">红色经典</span>
+                    <span th:unless="${book.isRedClassic == 1}" class="badge badge-soft">普通馆藏</span>
+                    <span class="status-pill" th:classappend="${book.status != 1 ? 'status-off' : (book.availableCopies > 0 ? 'status-on' : 'status-wait')}"
+                          th:text="${book.status != 1 ? '已下架' : (book.availableCopies > 0 ? '在架可借' : '已借完·可预约')}">在架可借</span>
+                </div>
+            </div>
+
+            <div class="detail-main">
+                <div class="detail-heading">
+                    <div>
+                        <span class="section-kicker" th:text="${categoryName}">革命历史</span>
+                        <h1 th:text="${book.title}">红岩</h1>
+                        <p class="detail-author" th:text="${book.author}">罗广斌、杨益言</p>
+                    </div>
+                    <div class="detail-actions"
+                         th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType <= 2}">
+                        <a class="btn btn-brand" th:href="@{/books/{id}/edit(id=${book.bookId})}">编辑图书</a>
+                        <form th:action="@{/books/{id}/delete(id=${book.bookId})}" method="post"
+                              class="d-inline" data-confirm="确定删除这本书吗？删除后不可恢复。">
+                            <button type="submit" class="btn btn-outline-danger">删除</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="detail-actions"
+                     th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType == 3}">
+                    <a th:if="${activeReservation != null}" class="btn btn-outline-brand"
+                       th:href="@{/my/reservations}">
+                        已预约 ·
+                        <span th:text="${activeReservation.status == 2 ? '待取书' : '排队中'}">排队中</span>
+                    </a>
+                    <form th:if="${activeReservation == null and book.availableCopies == 0 and book.status == 1}"
+                          th:action="@{/my/reservations}" method="post" class="d-inline"
+                          data-confirm="当前无可借副本，确定加入预约队列吗？">
+                        <input type="hidden" name="bookId" th:value="${book.bookId}">
+                        <button type="submit" class="btn btn-brand">预约排队</button>
+                    </form>
+                    <span th:if="${activeReservation == null and book.availableCopies > 0}"
+                          class="detail-hint">当前有可借副本，请到馆办理借阅</span>
+                </div>
+
+                <div class="detail-stats">
+                    <div class="detail-stat">
+                        <span>馆藏总册</span>
+                        <strong th:text="${book.totalCopies}">5</strong>
+                    </div>
+                    <div class="detail-stat">
+                        <span>当前可借</span>
+                        <strong th:text="${book.availableCopies}">4</strong>
+                    </div>
+                    <div class="detail-stat">
+                        <span>借出中</span>
+                        <strong th:text="${book.totalCopies - book.availableCopies}">1</strong>
+                    </div>
+                    <div class="detail-stat">
+                        <span>定价</span>
+                        <strong th:text="${book.price != null ? '¥' + book.price : '—'}">¥36.00</strong>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h2>内容简介</h2>
+                    <p class="detail-summary"
+                       th:text="${book.summary != null and !#strings.isEmpty(book.summary) ? book.summary : '暂无内容简介。'}">
+                        以重庆解放前夕地下斗争为背景，塑造江姐、许云峰等革命者形象。
+                    </p>
+                </div>
+
+                <div class="detail-section">
+                    <h2>馆藏信息</h2>
+                    <div class="meta-grid">
+                        <div class="meta-item">
+                            <span>ISBN</span>
+                            <strong th:text="${book.isbn}">9787500601593</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>出版社</span>
+                            <strong th:text="${book.publisher != null ? book.publisher : '—'}">中国青年出版社</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>出版日期</span>
+                            <strong th:text="${book.publishDate != null ? book.publishDate : '—'}">2009-01-01</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>分类</span>
+                            <strong th:text="${categoryName}">革命历史</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>馆藏位置</span>
+                            <strong th:text="${book.location != null ? book.location : '—'}">三楼A区-01-01</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>红色主题</span>
+                            <strong th:text="${book.redTheme != null ? book.redTheme : '—'}">革命历史</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>入库时间</span>
+                            <strong th:text="${book.createdAt != null ? #temporals.format(book.createdAt, 'yyyy-MM-dd HH:mm') : '—'}">2026-11-21 09:36</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>更新时间</span>
+                            <strong th:text="${book.updatedAt != null ? #temporals.format(book.updatedAt, 'yyyy-MM-dd HH:mm') : '—'}">2026-11-21 09:36</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-back">
+                    <a th:href="@{/books}" class="btn btn-light">← 返回图书列表</a>
+                    <a th:href="@{/books(isRedClassic=1)}" class="btn btn-outline-brand">浏览更多红色经典</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

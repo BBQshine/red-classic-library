@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('管理看板')}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('dashboard')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('管理看板', '馆藏概览、红色经典占比与最近入库')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="admin-stats">
+                <article class="stat-card">
+                    <span class="stat-icon">书</span>
+                    <div>
+                        <small>馆藏书目</small>
+                        <strong th:text="${totalBooks}">6</strong>
+                        <span>种</span>
+                    </div>
+                </article>
+                <article class="stat-card stat-card-red">
+                    <span class="stat-icon">红</span>
+                    <div>
+                        <small>红色经典</small>
+                        <strong th:text="${redClassicCount}">5</strong>
+                        <span>种</span>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">册</span>
+                    <div>
+                        <small>馆藏总册</small>
+                        <strong th:text="${totalCopies}">20</strong>
+                        <span>册</span>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">借</span>
+                    <div>
+                        <small>当前可借</small>
+                        <strong th:text="${availableCopies}">18</strong>
+                        <span>册</span>
+                    </div>
+                </article>
+            </section>
+
+            <div class="admin-grid">
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>最近入库</h2>
+                            <p>按入库时间倒序展示最近 5 条书目。</p>
+                        </div>
+                        <a th:href="@{/books}">查看全部 →</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table admin-table align-middle">
+                            <thead>
+                            <tr>
+                                <th>书名</th>
+                                <th class="d-none d-md-table-cell">分类</th>
+                                <th class="d-none d-md-table-cell">主题</th>
+                                <th>可借 / 馆藏</th>
+                                <th class="text-end">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="book : ${recentBooks}">
+                                <td>
+                                    <strong th:text="${book.title}">红岩</strong>
+                                    <small class="d-block text-muted" th:text="${book.author}">罗广斌</small>
+                                </td>
+                                <td class="d-none d-md-table-cell" th:text="${categoryNames.getOrDefault(book.categoryId, '未分类')}">红色经典</td>
+                                <td class="d-none d-md-table-cell">
+                                    <span th:if="${book.isRedClassic == 1}" class="tag tag-red"
+                                          th:text="${book.redTheme != null ? book.redTheme : '红色经典'}">革命历史</span>
+                                    <span th:if="${book.isRedClassic != 1}" class="tag tag-muted">普通</span>
+                                </td>
+                                <td>
+                                    <span class="text-danger fw-semibold" th:text="${book.availableCopies}">4</span>
+                                    <span class="text-muted"> / </span>
+                                    <span th:text="${book.totalCopies}">5</span>
+                                </td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-danger"
+                                       th:href="@{/books/{id}/edit(id=${book.bookId})}">编辑</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recentBooks)}">
+                                <td colspan="5" class="text-center text-muted py-4">暂无入库记录</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <aside class="admin-side">
+                    <section class="panel ratio-panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2>红色经典占比</h2>
+                                <p>红色经典书目 / 馆藏书目</p>
+                            </div>
+                        </div>
+                        <div class="ratio-value">
+                            <strong th:text="${#numbers.formatDecimal(redRatio, 1, 1)}">83.3</strong><span>%</span>
+                        </div>
+                        <div class="ratio-bar">
+                            <span th:style="'width:' + ${redRatio} + '%'"></span>
+                        </div>
+                        <p class="ratio-note">
+                            当前共有 <strong th:text="${redClassicCount}">5</strong> 种红色经典，
+                            占全部 <strong th:text="${totalBooks}">6</strong> 种馆藏的
+                            <strong th:text="${#numbers.formatDecimal(redRatio, 1, 1)}">83.3</strong>%。
+                        </p>
+                    </section>
+
+                    <section class="panel quick-panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2>快捷入口</h2>
+                                <p>常用维护与流通操作。</p>
+                            </div>
+                        </div>
+                        <div class="quick-grid">
+                            <a th:href="@{/books/new}"><span>＋</span>新增图书</a>
+                            <a th:href="@{/admin/categories}"><span>类</span>分类管理</a>
+                            <a th:href="@{/admin/readers}"><span>读</span>读者管理</a>
+                            <a th:href="@{/admin/borrows}"><span>借</span>借阅管理</a>
+                            <a th:href="@{/admin/announcements}"><span>告</span>公告管理</a>
+                            <a th:href="@{/admin/permissions}"><span>权</span>权限说明</a>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

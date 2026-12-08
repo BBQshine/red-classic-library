@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('首页')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('home')}"></nav>
+
+<main>
+    <!-- 首屏 -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-card">
+                <div class="hero-content">
+                    <span class="hero-eyebrow">红色经典 · 资源育人</span>
+                    <h1>读红色经典<br><span>铸信仰之基</span></h1>
+                    <p class="hero-desc">
+                        以馆藏图书为基础，以红色主题为线索，把分散的经典文献组织成可检索、可推荐、可阅读的主题资源。
+                    </p>
+
+                    <form class="hero-search" th:action="@{/books}" method="get">
+                        <div class="hero-search-input">
+                            <span class="search-symbol">⌕</span>
+                            <input type="text" name="title" placeholder="搜索书名，如：红岩、青春之歌">
+                        </div>
+                        <select name="isRedClassic" aria-label="馆藏范围">
+                            <option value="">全部馆藏</option>
+                            <option value="1">只看红色经典</option>
+                        </select>
+                        <button type="submit" class="btn btn-hero">开始检索</button>
+                    </form>
+
+                    <div class="hero-links">
+                        <a th:href="@{/books(isRedClassic=1)}">红色经典专题</a>
+                        <span>·</span>
+                        <a th:href="@{/books}">全部馆藏</a>
+                    </div>
+                </div>
+
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="hero-seal">红色<br>经典</div>
+                    <div class="book-stack">
+                        <div class="stack-book stack-book-1"><span>红岩</span></div>
+                        <div class="stack-book stack-book-2"><span>青春之歌</span></div>
+                        <div class="stack-book stack-book-3"><span>林海雪原</span></div>
+                    </div>
+                    <div class="hero-ring"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 馆藏概览 -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">馆藏书目</span>
+                    <strong th:text="${totalBooks}">6</strong>
+                    <small>种</small>
+                </div>
+                <div class="stat-card stat-card-red">
+                    <span class="stat-label">红色经典</span>
+                    <strong th:text="${redClassicCount}">5</strong>
+                    <small>种</small>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">馆藏总册</span>
+                    <strong th:text="${totalCopies}">21</strong>
+                    <small>册</small>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">当前可借</span>
+                    <strong th:text="${availableCopies}">17</strong>
+                    <small>册</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 红色经典推荐 -->
+    <section class="content-section">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">RED CLASSICS</span>
+                    <h2>红色经典推荐</h2>
+                    <p>从革命历史到英雄人物，从红色家书到理想信念，在经典中读懂初心。</p>
+                </div>
+                <a class="btn btn-outline-brand" th:href="@{/books(isRedClassic=1)}">查看全部 <span>→</span></a>
+            </div>
+
+            <div class="row g-4" th:if="${!#lists.isEmpty(featuredBooks)}">
+                <div class="col-sm-6 col-lg-4" th:each="book : ${featuredBooks}">
+                    <div th:replace="~{fragments/book :: card(${book}, ${categoryNames})}"></div>
+                </div>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(featuredBooks)}">
+                <div class="empty-mark">红</div>
+                <h3>暂无红色经典馆藏</h3>
+                <p>请先登录后台，在馆藏管理中录入红色经典图书。</p>
+                <a class="btn btn-brand" th:href="@{/login}">进入后台</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 公告资讯 -->
+    <section class="content-section pt-0" th:if="${announcements != null and !#lists.isEmpty(announcements)}">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">NEWS &amp; ACTIVITIES</span>
+                    <h2>公告与阅读活动</h2>
+                    <p>图书馆通知、红色主题阅读活动与思政资讯。</p>
+                </div>
+                <a class="btn btn-outline-brand" th:href="@{/announcements}">全部资讯 <span>→</span></a>
+            </div>
+            <div class="announcement-grid">
+                <a class="announcement-card" th:each="item : ${announcements}"
+                   th:href="@{/announcements/{id}(id=${item.announcementId})}">
+                    <div class="announcement-date">
+                        <strong th:text="${item.publishTime != null ? #temporals.format(item.publishTime, 'dd') : '--'}">21</strong>
+                        <span th:text="${item.publishTime != null ? #temporals.format(item.publishTime, 'yyyy.MM') : '2026.11'}">2026.11</span>
+                    </div>
+                    <div class="announcement-body">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="tag tag-red" th:if="${item.type == 2}">阅读活动</span>
+                            <span class="tag tag-gold" th:if="${item.type == 3}">思政资讯</span>
+                            <span class="tag tag-muted" th:if="${item.type == 1}">通知公告</span>
+                        </div>
+                        <h2 th:text="${item.title}">红色经典读书月活动通知</h2>
+                        <p th:text="${#strings.abbreviate(item.content, 90)}">活动简介</p>
+                    </div>
+                    <span class="announcement-arrow">→</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 平台特点 -->
+    <section class="content-section pt-0">
+        <div class="container">
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">01</div>
+                    <h3>主题化组织</h3>
+                    <p>红色经典标识与主题标签并行，既支持快速筛选，也能按革命历史、英雄人物等维度组织专题。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">02</div>
+                    <h3>馆藏实时可见</h3>
+                    <p>列表直接展示馆藏总册与可借册数，检索结果不再只是一个书名，而是一条可判断的借阅线索。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">03</div>
+                    <h3>角色化维护</h3>
+                    <p>管理员和馆员维护书目，学生读者专注检索与阅读，权限边界清晰，操作入口按角色呈现。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

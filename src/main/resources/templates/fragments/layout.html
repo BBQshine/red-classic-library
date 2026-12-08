@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="红色经典图书资源管理系统——馆藏检索、红色专题与借阅服务">
+    <title th:text="${pageTitle} + ' · 红色经典图书资源管理系统'">红色经典图书资源管理系统</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<!-- 公共顶部导航 -->
+<nav th:fragment="navbar(active)" class="navbar navbar-expand-lg app-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+            <span class="brand-mark">红</span>
+            <span class="brand-text">
+                <strong>红色经典</strong>
+                <small>图书资源管理系统</small>
+            </span>
+        </a>
+
+        <button class="navbar-toggler border-0 text-white" type="button"
+                data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="切换导航">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'home'} ? ' active' : ''"
+                       th:href="@{/}">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'books'} ? ' active' : ''"
+                       th:href="@{/books}">图书检索</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'announcements'} ? ' active' : ''"
+                       th:href="@{/announcements}">公告资讯</a>
+                </li>
+                <li class="nav-item" th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType == 3}">
+                    <a class="nav-link" th:classappend="${active == 'my-borrows'} ? ' active' : ''"
+                       th:href="@{/my/borrows}">我的借阅</a>
+                </li>
+                <li class="nav-item" th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType == 3}">
+                    <a class="nav-link" th:classappend="${active == 'my-reservations'} ? ' active' : ''"
+                       th:href="@{/my/reservations}">我的预约</a>
+                </li>
+                <li class="nav-item" th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType == 3}">
+                    <a class="nav-link" th:classappend="${active == 'my-fines'} ? ' active' : ''"
+                       th:href="@{/my/fines}">我的罚金</a>
+                </li>
+                <li class="nav-item" th:if="${session.LOGIN_USER != null and session.LOGIN_USER.userType <= 2}">
+                    <a class="nav-link" th:classappend="${active == 'dashboard'} ? ' active' : ''"
+                       th:href="@{/admin/dashboard}">管理看板</a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-3">
+                <a th:if="${session.LOGIN_USER == null}" class="btn btn-sm btn-light btn-login"
+                   th:href="@{/login}">登录</a>
+
+                <div th:if="${session.LOGIN_USER != null}" class="user-chip">
+                    <span class="user-avatar"
+                          th:text="${#strings.substring(session.LOGIN_USER.realName, 0, 1)}">管</span>
+                    <div class="user-meta">
+                        <strong th:text="${session.LOGIN_USER.realName}">管理员</strong>
+                        <small th:text="${session.LOGIN_USER.userTypeName}">超级管理员</small>
+                    </div>
+                    <a class="user-profile-link" th:href="@{/profile}">个人资料</a>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-outline-light">退出</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 公共页脚 -->
+<footer th:fragment="footer" class="app-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+        <div>
+            <strong>红色经典图书资源管理系统</strong>
+            <span class="text-muted ms-2">让红色阅读融入日常</span>
+        </div>
+        <div class="text-muted small">JavaEE 企业级开发课程设计 · 2026</div>
+    </div>
+</footer>
+
+<!-- 全局提示 -->
+<div th:fragment="flash">
+    <div th:if="${param.logout != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+        你已安全退出登录。
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
+    <div th:if="${param.registered != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+        注册成功，已为你登录。欢迎使用红色经典图书资源管理系统。
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${success}">操作成功</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}">操作失败</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
+    <div th:if="${filterError}" class="alert alert-warning alert-dismissible fade show" role="alert">
+        <span th:text="${filterError}">查询参数已重置</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
+    <div th:if="${param.forbidden != null and param.forbidden[0] == 'admin'}" class="alert alert-warning alert-dismissible fade show" role="alert">
+        系统参数、后台账号和操作日志仅对超级管理员开放，当前账号可使用其他管理功能。
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
+    <div th:if="${param.forbidden != null and param.forbidden[0] != 'admin'}" class="alert alert-warning alert-dismissible fade show" role="alert">
+        当前账号只有浏览权限，馆藏维护请使用管理员或图书管理员账号。
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+    </div>
+</div>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+</body>
+</html>

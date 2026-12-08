@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('办理借阅')}"></head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('borrows')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('办理借阅', '选择读者与可借副本，系统自动校验借阅上限和副本状态')}"></header>
+
+        <main class="admin-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="alert alert-danger" th:if="${businessError}" th:text="${businessError}">办理失败</div>
+
+            <div class="admin-grid">
+                <section class="panel form-panel">
+                    <form th:action="@{/admin/borrows/save}" method="post">
+                        <div class="form-section">
+                            <div class="form-section-head">
+                                <span>01</span>
+                                <div>
+                                    <h2>借阅信息</h2>
+                                    <p>只列出状态正常、未达到借阅上限的学生读者和在架副本。</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label" for="readerId">学生读者 *</label>
+                                <select class="form-select" id="readerId" name="readerId" required>
+                                    <option value="">请选择读者</option>
+                                    <option th:each="student : ${students}" th:value="${student.userId}"
+                                            th:text="${student.realName + '（' + student.readerNo + '）'}"
+                                            th:selected="${selectedReaderId != null and selectedReaderId == student.userId}">
+                                        张三（20250001）
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label" for="copyId">可借副本 *</label>
+                                <select class="form-select" id="copyId" name="copyId" required>
+                                    <option value="">请选择副本</option>
+                                    <option th:each="copy : ${copyOptions}" th:value="${copy.copyId}"
+                                            th:text="${copy.label}"
+                                            th:selected="${selectedCopyId != null and selectedCopyId == copy.copyId}">
+                                        红岩 / BC1002 / 三楼A区-01-01
+                                    </option>
+                                </select>
+                                <div class="form-text">副本按图书与条码展示；提交后副本状态变为“借出”。</div>
+                            </div>
+
+                            <div class="hint-box">
+                                <strong>借阅规则</strong>
+                                <ul>
+                                    <li>借阅上限、借期、续借天数读取系统参数表 `sys_config`。</li>
+                                    <li>同一副本在同一时刻只能被一个借阅单占用。</li>
+                                    <li>读者有逾期未还或账号被禁用时，不允许办理借阅。</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <a class="btn btn-outline-secondary" th:href="@{/admin/borrows}">取消</a>
+                            <button class="btn btn-danger" type="submit">确认借出</button>
+                        </div>
+                    </form>
+                </section>
+
+                <aside class="admin-side">
+                    <section class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2>可借副本</h2>
+                                <p>实时统计当前在架且未被预约锁定的副本。</p>
+                            </div>
+                        </div>
+                        <div class="big-number">
+                            <strong th:text="${#lists.size(copyOptions)}">6</strong>
+                            <span>册可借</span>
+                        </div>
+                        <a class="btn btn-outline-danger w-100 mt-3" th:href="@{/books}">查看馆藏检索</a>
+                    </section>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
